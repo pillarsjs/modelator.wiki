@@ -54,16 +54,16 @@ Una sentencia JAQL (JSON enviado en el payload de la solicitud HTTP) tiene 5 pro
 {
   select: ['colors','!_id'] // permite filtrar los campos que deseamos obtener ahorrando peso y tiempo de consulta, es opcional la utilizar el metodo GET, ignorado en cualquier otro caso.
   query: {                  // permite realizar operaciones de comparación por cada campo (>=,==,<=,!=), Modelator solo permitirá realizar operaciones de este tipo en campos indexados. Es opcional en el metodo GET, se ignora en cualquier otro caso.
-    'c1' : [{$gt: 5, $lte : 10}, {$eq : 15}] // (c1 > 5 AND c1 <= 10) OR c1 == 15
+    'c1' : [{'>': 5, '<=' : 10}, {'=' : 15}] // (c1 > 5 AND c1 <= 10) OR c1 = 15
   }
   insert : [{              // cuerpo de una entidad/es a insertar, Modelator permite crear esquemas relacionales y el mismo gestiona dichas relaciones de forma automatica, una nueva entidad puede implicar inserciones en multitud de tablas/colecciones. Solo en metodo POST
     'c1' : 10,
-    'c2' :12
+    'c2' : 12
   }],
   update : {                 // campos a modificar en una entidad especificada por la propiedad _id, es posible declarar modificaciones, inserciones y borrados en entidades 'hija' de la entidad seleccionada en la misma llamada. Solo en el metodo PATCH
     '_id' : 'someId'
     'c1' : 10,
-    'c2' :12,
+    'c2' : 12,
     'list' : [              // este campo es de tipo List y podemos (en el meotodo PATCH) realizar operaciones de inserción, actualización o borrado de sus elementos a la vez que realizamos modificaciones en otros campos de la entidad, o en cualquier otras relacion.
       { // update item in list (have id)
         _id : 'n1001',
@@ -94,7 +94,7 @@ SELECT * FROM db WHERE a = 0 AND (b = 1 || b = 2) AND d = 5
 {
   query : {
     a : 0,
-    b : [{eq : 1},{eq : 2}],
+    b : [{'=' : 1},{'=' : 2}],
     d : 5
   }
 }
@@ -104,7 +104,7 @@ SELECT * FROM db WHERE a = 0 AND (b = 1 || b = 2) AND d = 5
 ## Ejemplo de JAQL **query** más complejo (sin revisar, viene de otras notas de la especificación):
 
 ```
-SQL (SELECT c1, c3, c4, sublist.* FROM db INNER JOIN sublist ON sublist._id == db.__sublist AND sublist.color == 'red' WHERE db.c3 > 3 AND db.c3 < 8 ORDER BY c2 DESC LIMIT 30, 10)
+SQL (SELECT c1, c3, c4, sublist.* FROM db INNER JOIN sublist ON sublist._id = db.__sublist AND sublist.color = 'red' WHERE db.c3 > 3 AND db.c3 <= 8 ORDER BY c2 DESC LIMIT 30, 10)
 ```
 
 ```  
@@ -112,7 +112,8 @@ JAQL : {
   select : {
     'c1' : true,
     'c2' : false,
-    'c3' : {gt:3,lt:8,...ands, eq:,neq:...}, || [{...ands},or{...ands},...ors],
+    // los objetos son conjuntos AND, los array son conjuntos OR
+    'c3' : {'>':3,'<=':8,...ands,'=':...,'!=':...}, || [{...ands},or{...ands},...ors],
     'sublist' : {
       'color' : 'red',
       'size' : true,
