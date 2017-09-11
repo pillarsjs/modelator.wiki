@@ -1,16 +1,16 @@
-# JAQL - JSON API Query Language
+# ModelatorQL - JSON API Query Language
 
 ### About this Version
 
 - **Current version: 0.1-draft**
-- **[Wiki](https://github.com/pillarsjs/modelator/wiki/JAQL-Specification-(v0.1))**
+- **[Wiki](https://github.com/pillarsjs/modelator/wiki/ModelatorQL-Specification-(v0.1))**
 - **[Open Discussions](https://github.com/pillarsjs/modelator/labels/specification)**
 
 ## Definición
 
-**JAQL - JSON API Query Language**
+**ModelatorQL - JSON API Query Language**
 
-JAQL define un lenguaje de consulta agnóstico en cuanto a BDD (SQL-NOSQL) que permita realizar la variedad de operaciones que ofrece Modelator desde un API restfull.
+ModelatorQL define un lenguaje de consulta agnóstico en cuanto a BDD (SQL-NOSQL) que permita realizar la variedad de operaciones que ofrece Modelator desde un API restfull.
 
 **Pillars Modelator (aka Modelator)**
 
@@ -20,11 +20,11 @@ Modelator permite definir esquemas de datos relacionales y la lógica de los mis
 
 ### Definición general
 
-Modelator es una clase con (entre otros) cinco métodos que se montan sobre los correspondientes métodos HTTP, el input y output de los métodos de Modelator funcionan con JAQL por lo que el API producida funciona de la misma forma. Un API público de Modelator, uno expuesto vía HTTP, es básicamente una interface para realizar llamadas a métodos de la clase Modelator.
+Modelator es una clase con (entre otros) cinco métodos que se montan sobre los correspondientes métodos HTTP, el input y output de los métodos de Modelator funcionan con ModelatorQL por lo que el API producida funciona de la misma forma. Un API público de Modelator, uno expuesto vía HTTP, es básicamente una interface para realizar llamadas a métodos de la clase Modelator.
 
 Modelator puede generar un API en base a un modelado (instancia de Modelator) de forma totalmente automática, gestionar su seguridad, acceso, internacionalización, relaciones, proyecciones/includes y amplio rango de acciones muy superior al básico que ofrece un API restfull al uso.
 
-Una de las grandes diferencias de JAQL es que se trata de un lenguaje de consulta montado sobre métodos HTTP, no es una versión de RESTfull. La otra gran diferencia es que Modelator asume que el modelo es una entidad superior a la lógica, es decir, en Modelator la lógica no accede al modelo sino que el modelo gestiona la lógica.
+Una de las grandes diferencias de ModelatorQL es que se trata de un lenguaje de consulta montado sobre métodos HTTP, no es una versión de RESTfull. La otra gran diferencia es que Modelator asume que el modelo es una entidad superior a la lógica, es decir, en Modelator la lógica no accede al modelo sino que el modelo gestiona la lógica.
 
 Modelator acepta 4 métodos a ejecutar sobre un modelado:
  - myModel.insert()
@@ -35,17 +35,17 @@ Modelator acepta 4 métodos a ejecutar sobre un modelado:
 Cada uno de los métodos están relacioandos con un método HTTP. A su vez cada método permite realizar operaciones especialmente complejas (transacciones relacionales, proyecciones...) descritas de forma breve y clara utilizando JSON.
 
 
-### Funcionamiento de una API basada en JAQL
+### Funcionamiento de una API basada en ModelatorQL
 
-Como ya hemos visto el método HTTP define el método de Modelator, pero necesitamos conocer que modelado de todos los instanciados queremos operar, para esto utilizamos el URL del endpoint que sirve exclusivamente para seleccionar un modelado sobre el que realizar una operación. No existen, como ocurre en RESTfull, números indicando indices para operaciones, o sub-rutas, ya que esto es responsabilidad de las sentencias JAQL que oportan en este punto mucha más libertad para realizar operaciones que un escueto indice numérico.
+Como ya hemos visto el método HTTP define el método de Modelator, pero necesitamos conocer que modelado de todos los instanciados queremos operar, para esto utilizamos el URL del endpoint que sirve exclusivamente para seleccionar un modelado sobre el que realizar una operación. No existen, como ocurre en RESTfull, números indicando indices para operaciones, o sub-rutas, ya que esto es responsabilidad de las sentencias ModelatorQL que oportan en este punto mucha más libertad para realizar operaciones que un escueto indice numérico.
 
-> La selección del modelado (instancia de Modelator) desde JAQL se especifica por medio de la URL de la solicitud HTTP
+> La selección del modelado (instancia de Modelator) desde ModelatorQL se especifica por medio de la URL de la solicitud HTTP
 
-Finalmente la sentencia que se pasa a dicho método del modelado seleccionado se define por medio del PAYLOAD de la solicitud en JSON, lo que llamamos sentencia JAQL.
+Finalmente la sentencia que se pasa a dicho método del modelado seleccionado se define por medio del PAYLOAD de la solicitud en JSON, lo que llamamos sentencia ModelatorQL.
 
 > Nota: ¿porque llamamos modelado a algo que podríamos llamar colección o tabla? Porque un modelado no está asociado con una sola colección/table, un modelado es la descripción de una entidad relacional completa, es decir, todas las colecciones/tablas y sus relaciones que forman un modelo relacional. Lo que le da la facultad a Modelator de poder inferir gran cantidad de comportamientos sobre los datos por si mismo, Modelator conoce por completo el esquema relacional y por lo tanto puede hacer muchas tareas de la lógica de negocio por si mismo.
 
-Como JAQL es un lenguaje de consulta relacional podemos comparar una consulta SQL con JAQL y comprobar como el endpoint junto con el payload en JAQL forman una consulta clásica extrapolable a SQL (y NOSQL):
+Como ModelatorQL es un lenguaje de consulta relacional podemos comparar una consulta SQL con ModelatorQL y comprobar como el endpoint junto con el payload en forman una consulta clásica extrapolable a SQL (y NOSQL):
 
 **Ejemplo de consulta de datos, SIN modificación**
 
@@ -53,13 +53,13 @@ Como JAQL es un lenguaje de consulta relacional podemos comparar una consulta SQ
 ```sql
 SELECT c1, c2, c3 FROM users WHERE c1 = 0;
 ```
-- JAQL:
+- ModelatorQL:
 ```txt
 GET "/api/v1/users" > {select: ["c1", "c2", "c3"], query: {c1 : 0}}
 ```
 - Interpretación como SQL:
 ```txt
-(HTTP METHOD: GET) (JAQL: select) (HTTP URL: "/api/v1/users") (JAQL: query)
+(HTTP METHOD: GET) (ModelatorQL: select) (HTTP URL: "/api/v1/users") (ModelatorQL: query)
 ```
 
 **Ejemplo de consulta de datos, CON modificación**
@@ -69,38 +69,38 @@ GET "/api/v1/users" > {select: ["c1", "c2", "c3"], query: {c1 : 0}}
 UPDATE users SET c1 = 1, c2 = 2 WHERE _id = 10
 ```
 
-- JAQL:
+- ModelatorQL:
 ```txt
 PATCH "/api/v1/users" > {update: {_id : 10, c1 : 1, c2: 2}}
 ```
 
 - Interpretación como SQL:
 ```txt
-(HTTP METHOD: PATCH) (HTTP PATH: "/api/v1/users") (JAQL: update)
+(HTTP METHOD: PATCH) (HTTP PATH: "/api/v1/users") (ModelatorQL: update)
 ```
 
 
-## JAQL en detalle
+## ModelatorQL en detalle
 
 ### Básico
-Una sentencia JAQL (JSON enviado en el payload de la solicitud HTTP) tiene 5 propiedades posibles y excluyentes:
+Una sentencia ModelatorQL (JSON enviado en el payload de la solicitud HTTP) tiene 5 propiedades posibles y excluyentes:
 
  - select y query, para las llamadas al método http GET
  - insert, método INSERT
  - update, método PATCH
  - remove, método REMOVE
 
- > El uso de nombres de propiedad distintos permite distinguir y chequear claramente una sentencia JAQL sin necesidad de indicar por separado el método HTTP que se va a utilizar o la URL.
+ > El uso de nombres de propiedad distintos permite distinguir y chequear claramente una sentencia ModelatorQL sin necesidad de indicar por separado el método HTTP que se va a utilizar o la URL.
 
 ### Método GET, sentencias de consulta
 
-La sentencia JAQL para el método GET consiste en un objeto JSON con las propiedades ``query`` y ``select``.
+La sentencia ModelatorQL para el método GET consiste en un objeto JSON con las propiedades ``query`` y ``select``.
 
 **Select**
 
 Permite filtrar los campos que deseamos obtener ahorrando peso y tiempo de consulta, es opcional.
 
-Contiene un array con los campos que se quieran o no obtener, y permite el uso de ciertos filtros ([más info sobre la sintaxis de select](#jaql-select-en-más-detalle)).
+Contiene un array con los campos que se quieran o no obtener, y permite el uso de ciertos filtros ([más info sobre la sintaxis de select](#ModelatorQL-select-en-más-detalle)).
 
 
 ```json
@@ -205,14 +205,14 @@ La sentencia para eliminar entidades consiste en un objeto con la propiedad ``re
 
 ### Ejemplos
 
-**Otro ejemplo de JAQL query:**
+**Otro ejemplo de ModelatorQL query:**
 
 - SQL:
 ```sql
 SELECT * FROM db WHERE a = 0 AND (b = 1 || b = 2) AND d = 5
 ```
 
-- JAQL:
+- ModelatorQL:
 ```json
 {
   "query" : {
@@ -224,13 +224,13 @@ SELECT * FROM db WHERE a = 0 AND (b = 1 || b = 2) AND d = 5
 ```
 
 
-**Ejemplo de JAQL query más complejo (sin revisar, viene de otras notas de la especificación):**
+**Ejemplo de ModelatorQL query más complejo (sin revisar, viene de otras notas de la especificación):**
 
 - SQL:
 ```sql
 SELECT c1, c3, c4, sublist.* FROM db INNER JOIN sublist ON sublist._id = db.__sublist AND sublist.color = "red" WHERE db.c3 > 3 AND db.c3 <= 8 ORDER BY c2 DESC LIMIT 30, 10
 ```
-- JAQL:
+- ModelatorQL:
 
 > Nota: Los objetos son conjuntos AND, los array son conjuntos OR_
 
@@ -253,11 +253,11 @@ SELECT c1, c3, c4, sublist.* FROM db INNER JOIN sublist ON sublist._id = db.__su
 ```
 
 
-### JAQL select en más detalle:
+### ModelatorQL select en más detalle:
 
 La propiedad `.main` de cada field en Modelator especifica (como bool) si se considera un field principal, e incluido en las selecciones por defecto, o no. Es decir, main:true hace que dicho atributo/field sea devuelto por defecto si no se especifica lo contrario en la sentencia de lección `select`.
 
-Con las sentencias de selección de JAQL se puede variar la selección por defecto del modelado y, adicionalmente, indicar conteos que también se desean solicitar.
+Con las sentencias de selección de ModelatorQL se puede variar la selección por defecto del modelado y, adicionalmente, indicar conteos que también se desean solicitar.
 
 ```
 select : [
@@ -277,12 +277,12 @@ select : [
 
 > Nota: la idea de los conteos podría extenderse en una versión posterior y permitir por ejemplo `"+.fieldListName"` _(SQL: SELECT SUM(fieldListName))_ e ir añadiendo progresivamente diferentes operaciones de proyección clásicas de forma sencilla (de momento no es algo que deba resolver un API aunque Modelator puede implementarlo y existe esa opción)
 
-> Nota: En la sub-sentencia `query` de JAQL no es necesario solucionar una forma de permitir comparar una columna con otra, todos los posibles enlaces relacionales de los datos son conocidos por el modelado, incluidas las sentencias `"INNER JOIN ... ON"` que dejan de ser necesarias para realizar consultas relacionales utilizando JAQL.
+> Nota: En la sub-sentencia `query` de ModelatorQL no es necesario solucionar una forma de permitir comparar una columna con otra, todos los posibles enlaces relacionales de los datos son conocidos por el modelado, incluidas las sentencias `"INNER JOIN ... ON"` que dejan de ser necesarias para realizar consultas relacionales utilizando ModelatorQL.
 
 
-### La respuesta JAQL
+### La respuesta ModelatorQL
 
-Una respuesta JAQL sigue el siguiente formato para cualquiera de los métodos disponibles:
+Una respuesta ModelatorQL sigue el siguiente formato para cualquiera de los métodos disponibles:
 
 - `errors`
   - Identificador/puntero y descriptores de error para el mismo
