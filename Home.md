@@ -1,5 +1,5 @@
 # ¿Qué es Modelator?
-Es una librería que, mediante la definición de un esquema, montará la base de datos que lo soporte, y además también montará los endpoints correspondientes, habilitando por lo tanto un API Rest.
+Es una librería que, mediante la definición de un esquema, montará la base de datos que lo soporte, y además también montará los endpoints correspondientes, habilitando por lo tanto un API REST.
 
 ## ¿Qué es un esquema?
 Simplemente es la defición de los datos que va a guardar el esquema, por ejemplo, tres tipo texto, un select y dos checkbox, cada uno con sus correspondientes identificadores.
