@@ -8,7 +8,7 @@ Cada esquema tiene un identificador, al igual que cada campo dentro del esquema.
 
 ```javascript
 const myModelControl = module.exports = new Modelator({
-  id: "minimalModel",
+  id: "minimalModel",                   // Identificador del esquema
   limit : 5,                            // default page size limit on LIST endpoints
   languages : ['en','es'],              // support languages if i18n (internationalization)
   schema : [                            // Definición del esquema
